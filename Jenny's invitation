@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Jenny Invitation</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #a8e6ff, #d0f0ff, #bde0fe);
+}
+
+/* LOADING */
+#loadingScreen {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: #bde0fe;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.bar {
+    width: 250px;
+    height: 10px;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.progress {
+    height: 100%;
+    width: 0%;
+    background: #00b4d8;
+}
+
+/* MAIN */
+.container {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    
+    background: rgba(255,255,255,0.5);
+    backdrop-filter: blur(12px);
+    padding: 30px;
+    border-radius: 20px;
+    
+    box-shadow: 0 0 25px rgba(0, 200, 255, 0.6);
+    color: #003366;
+    width: 80%;
+    max-width: 600px;
+    text-align: center;
+}
+
+.result {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.result img {
+    width: 120px;
+}
+
+/* BUTTON */
+button {
+    padding: 10px 20px;
+    margin: 10px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    position: relative;
+}
+
+.yes { background: #4CAF50; color: white; }
+.no {
+    background: #ff4d6d;
+    color: white;
+    position: absolute;
+}
+
+/* HEART */
+.heart {
+    position: absolute;
+    color: #ff4d6d;
+    animation: floatUp 6s linear infinite;
+}
+
+@keyframes floatUp {
+    0% { transform: translateY(100vh); }
+    100% { transform: translateY(-10vh); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NHẠC -->
+<audio id="music" autoplay loop>
+    <source src="https://files.catbox.moe/8n9h7k.mp3" type="audio/mpeg">
+</audio>
+
+<!-- LOADING -->
+<div id="loadingScreen">
+    <div>💌 INVITATION LOADING...</div>
+    <div class="bar">
+        <div class="progress" id="progress"></div>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="container" id="mainBox">
+    <div id="text"></div>
+
+    <div id="result" class="result"></div>
+
+    <div id="buttons">
+        <button class="yes" onclick="accept()">YES 💖</button>
+        <button class="no" id="noBtn">NO 😤</button>
+    </div>
+
+    <button onclick="playMusic()">🔊 Bật nhạc</button>
+</div>
+
+<script>
+/* LOADING */
+let width = 0;
+let interval = setInterval(() => {
+    width++;
+    progress.style.width = width + "%";
+    if (width >= 100) {
+        clearInterval(interval);
+        loadingScreen.style.display = "none";
+        mainBox.style.display = "block";
+        typeEffect();
+    }
+}, 25);
+
+/* TEXT */
+const message = `
+👤 Jenny Thanh mời bạn
+
+"MỜI BẠN TRỞ THÀNH
+1 PHẦN CỦA TẤM ẢNH KỶ YẾU
+CÙNG MÌNH NHÉ 💖"
+
+⏰ Thời gian:
+8h00 - 9h00
+
+📍 Địa điểm:
+THPT Ngô Quyền
+
+👉 Bạn có tham gia không?
+`;
+
+let i = 0;
+function typeEffect() {
+    if (i < message.length) {
+        text.innerHTML += message.charAt(i);
+        i++;
+        setTimeout(typeEffect, 25);
+    }
+}
+
+/* YES */
+function accept() {
+    result.innerHTML = `
+        <img src="https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif">
+        <div>😘 Jenny Thanh chờ bạn nheseeeee</div>
+    `;
+    buttons.style.display = "none";
+}
+
+/* NO chạy trốn 😈 */
+const noBtn = document.getElementById("noBtn");
+noBtn.addEventListener("mouseover", () => {
+    const x = Math.random() * (window.innerWidth - 100);
+    const y = Math.random() * (window.innerHeight - 50);
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+});
+
+/* MUSIC fallback */
+function playMusic() {
+    document.getElementById("music").play();
+}
+
+/* HEART */
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerHTML = "❤";
+    heart.style.left = Math.random() * 100 + "vw";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 6000);
+}
+setInterval(createHeart, 300);
+
+</script>
+
+</body>
+</html>
