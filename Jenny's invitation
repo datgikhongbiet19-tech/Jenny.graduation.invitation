@@ -4,209 +4,293 @@
 <meta charset="UTF-8">
 <title>Jenny Invitation</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
-
 <style>
 body {
-    margin: 0;
-    overflow: hidden;
-    font-family: 'Poppins', sans-serif;
-    background: linear-gradient(135deg, #a8e6ff, #d0f0ff, #bde0fe);
+    margin:0;
+    overflow:hidden;
+    font-family:"Times New Roman", serif;
+    background: radial-gradient(circle, #ffd6d6, #ffb3b3, #ff8fa3);
 }
 
-/* LOADING */
-#loadingScreen {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    background: #bde0fe;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
+/* LOADING + INPUT */
+#loadingScreen, #inputScreen {
+    position:fixed;
+    width:100%;
+    height:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
 }
+#loadingScreen{background:#ffccd5;}
+#inputScreen{background:#fff0f3; display:none;}
 
-.bar {
-    width: 250px;
-    height: 10px;
-    background: white;
-    border-radius: 10px;
-    overflow: hidden;
-    margin-top: 10px;
-}
+.bar{width:250px;height:12px;background:white;border-radius:10px;overflow:hidden;}
+.progress{height:100%;width:0;background:#ff4d6d;}
 
-.progress {
-    height: 100%;
-    width: 0%;
-    background: #00b4d8;
-}
-
-/* MAIN */
-.container {
-    display: none;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+/* THIỆP */
+.container{
+    display:none;
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%) scale(0.9);
     
-    background: rgba(255,255,255,0.5);
-    backdrop-filter: blur(12px);
-    padding: 30px;
-    border-radius: 20px;
+    width:380px;
+    max-width:90%;
+
+    background: linear-gradient(145deg, #fff0f3, #ffe5ec);
     
-    box-shadow: 0 0 25px rgba(0, 200, 255, 0.6);
-    color: #003366;
-    width: 80%;
-    max-width: 600px;
-    text-align: center;
+    padding:30px 25px;
+
+    border-radius:25px;
+
+    border:3px solid #ff8fa3;
+
+    box-shadow:
+        0 0 25px rgba(255, 100, 150, 0.5),
+        inset 0 0 15px rgba(255,255,255,0.8);
+
+    text-align:center;
+
+    opacity:0;
+    transition:1s;
 }
 
-.result {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 15px;
-    margin: 20px 0;
+.container::before,
+.container::after {
+    content: "💖💌💖💌💖";
+    display:block;
+    margin:10px 0;
 }
 
-.result img {
-    width: 120px;
+.show{opacity:1; transform:translate(-50%,-50%) scale(1);}
+
+button{
+    padding:12px 25px;
+    margin:10px;
+    border:none;
+    border-radius:15px;
+    cursor:pointer;
+}
+.yes{background:#ff4d6d;color:white;}
+.no{background:#6a040f;color:white;}
+
+.glow{
+    color:#ff4d6d;
+    animation: glow 1s infinite alternate;
+}
+@keyframes glow{
+    from{ text-shadow:0 0 5px pink;}
+    to{ text-shadow:0 0 25px red;}
 }
 
-/* BUTTON */
-button {
-    padding: 10px 20px;
-    margin: 10px;
-    border: none;
-    border-radius: 10px;
-    font-size: 16px;
-    cursor: pointer;
-    position: relative;
+/* ❤️ HEART */
+.heart{
+    position:absolute;
+    color:#ff4d6d;
+    animation: floatUp 6s linear forwards;
+}
+@keyframes floatUp{
+    0%{transform:translateY(100vh);}
+    100%{transform:translateY(-10vh);opacity:0;}
 }
 
-.yes { background: #4CAF50; color: white; }
-.no {
-    background: #ff4d6d;
-    color: white;
-    position: absolute;
+/* 🌸 PETAL */
+.petal{
+    position:absolute;
+    animation: fall 8s linear forwards;
+}
+@keyframes fall{
+    0%{transform:translateY(-10vh);}
+    100%{transform:translateY(110vh) rotate(360deg);}
 }
 
-/* HEART */
-.heart {
-    position: absolute;
-    color: #ff4d6d;
-    animation: floatUp 6s linear infinite;
+/* 🎆 FIREWORK */
+.firework{
+    position:absolute;
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    animation: explode 1s forwards;
 }
-
-@keyframes floatUp {
-    0% { transform: translateY(100vh); }
-    100% { transform: translateY(-10vh); }
+@keyframes explode{
+    to{
+        transform:translate(var(--x),var(--y));
+        opacity:0;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<!-- NHẠC -->
-<audio id="music" autoplay loop>
-    <source src="https://files.catbox.moe/8n9h7k.mp3" type="audio/mpeg">
-</audio>
-
 <!-- LOADING -->
 <div id="loadingScreen">
-    <div>💌 INVITATION LOADING...</div>
-    <div class="bar">
-        <div class="progress" id="progress"></div>
-    </div>
+💌 INVITATION LOADING...
+<div class="bar"><div class="progress" id="progress"></div></div>
+</div>
+
+<!-- INPUT -->
+<div id="inputScreen">
+<h2>💖 Nhập tên 💖</h2>
+<input>
+<button onclick="start()">Tiếp tục</button>
 </div>
 
 <!-- MAIN -->
 <div class="container" id="mainBox">
-    <div id="text"></div>
 
-    <div id="result" class="result"></div>
+<h2>💌 THIỆP MỜI KỶ YẾU 💌</h2>
 
-    <div id="buttons">
-        <button class="yes" onclick="accept()">YES 💖</button>
-        <button class="no" id="noBtn">NO 😤</button>
-    </div>
+<div>🧡 Helooo ạaa 🙋‍♀️</div>
 
-    <button onclick="playMusic()">🔊 Bật nhạc</button>
+<div style="margin-top:10px;font-style:italic;">
+HÃY GHI DẤU KỈ NIỆM QUAN TRỌNG<br>
+THỜI NIÊN THIẾU<br>
+CÙNG MÌNH NHÉ 👩‍🎓
+</div>
+
+<div style="margin-top:15px;">
+📅 19/04/2026<br>
+⏰ 8h00 - 9h00<br>
+📍 THPT Ngô Quyền
+</div>
+
+<div id="result"></div>
+
+<div id="buttons">
+<button class="yes" onclick="accept()">ACCEPT 💖</button>
+<button class="no" onclick="noClick()">NO 😤</button>
+</div>
+
 </div>
 
 <script>
+
+let step = 0;
+let thiecCount = 0;
+
 /* LOADING */
-let width = 0;
-let interval = setInterval(() => {
-    width++;
-    progress.style.width = width + "%";
-    if (width >= 100) {
-        clearInterval(interval);
-        loadingScreen.style.display = "none";
-        mainBox.style.display = "block";
-        typeEffect();
-    }
-}, 25);
+let w=0;
+let i=setInterval(()=>{
+ w++;
+ progress.style.width=w+"%";
+ if(w>=100){
+  clearInterval(i);
+  loadingScreen.style.display="none";
+  inputScreen.style.display="flex";
+ }
+},20);
 
-/* TEXT */
-const message = `
-👤 Jenny Thanh mời bạn
-
-"MỜI BẠN TRỞ THÀNH
-1 PHẦN CỦA TẤM ẢNH KỶ YẾU
-CÙNG MÌNH NHÉ 💖"
-
-⏰ Thời gian:
-8h00 - 9h00
-
-📍 Địa điểm:
-THPT Ngô Quyền
-
-👉 Bạn có tham gia không?
-`;
-
-let i = 0;
-function typeEffect() {
-    if (i < message.length) {
-        text.innerHTML += message.charAt(i);
-        i++;
-        setTimeout(typeEffect, 25);
-    }
+function start(){
+ inputScreen.style.display="none";
+ mainBox.style.display="block";
+ setTimeout(()=>mainBox.classList.add("show"),100);
 }
 
-/* YES */
-function accept() {
-    result.innerHTML = `
-        <img src="https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif">
-        <div>😘 Jenny Thanh chờ bạn nheseeeee</div>
-    `;
-    buttons.style.display = "none";
+/* ACCEPT */
+function accept(){
+ result.innerHTML=`
+ <img src="https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif" width="120"><br>
+ <div class="glow">💖 Jenny Thanh chờ bạn nheeee 😘</div>
+ `;
+ buttons.innerHTML=`<button class="yes">OK 💖</button>`;
+ firework();
 }
 
-/* NO chạy trốn 😈 */
-const noBtn = document.getElementById("noBtn");
-noBtn.addEventListener("mouseover", () => {
-    const x = Math.random() * (window.innerWidth - 100);
-    const y = Math.random() * (window.innerHeight - 50);
-    noBtn.style.left = x + "px";
-    noBtn.style.top = y + "px";
+/* NO FLOW */
+function noClick(){
+
+ if(step===0){
+  result.innerHTML=`
+  <img src="https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif" width="120"><br>
+  🥺 Hui mà, đi iiii
+  `;
+  step=1;
+ }
+
+ else if(step===1){
+  result.innerHTML=`
+  <img src="https://media.giphy.com/media/ROF8OQvDmxytW/giphy.gif" width="120"><br>
+  😭 Không đi thiệt hả
+  `;
+  buttons.innerHTML=`
+  <button onclick="reallyNo()">Thiệc</button>
+  <button onclick="changeMind()">Nghĩ lại ùi</button>
+  `;
+  step=2;
+ }
+
+}
+
+/* THIỆC */
+function reallyNo(){
+
+ thiecCount++;
+
+ if(thiecCount >= 3){
+    accept();
+    return;
+ }
+
+ result.innerHTML=`
+ <img src="https://media.giphy.com/media/l2R0fRkC2C5F3bJVS/giphy.gif" width="120"><br>
+ 🙏 Năn nỉ ớ đi iiii (${thiecCount}/3)
+ `;
+}
+
+/* NGHĨ LẠI */
+function changeMind(){
+ accept();
+}
+
+/* 🎆 FIREWORK */
+function firework(){
+ for(let i=0;i<60;i++){
+  let f=document.createElement("div");
+  f.className="firework";
+  f.style.left="50%";
+  f.style.top="50%";
+  f.style.background=`hsl(${Math.random()*360},100%,60%)`;
+  f.style.setProperty('--x',(Math.random()*400-200)+'px');
+  f.style.setProperty('--y',(Math.random()*400-200)+'px');
+  document.body.appendChild(f);
+  setTimeout(()=>f.remove(),1000);
+ }
+}
+
+/* ❤️ HEART AUTO */
+setInterval(()=>{
+ let h=document.createElement("div");
+ h.className="heart";
+ h.innerHTML="❤";
+ h.style.left=Math.random()*100+"vw";
+ document.body.appendChild(h);
+ setTimeout(()=>h.remove(),6000);
+},300);
+
+/* ❤️ HEART FOLLOW */
+document.addEventListener("mousemove",(e)=>{
+ let h=document.createElement("div");
+ h.className="heart";
+ h.innerHTML="❤";
+ h.style.left=e.clientX+"px";
+ h.style.top=e.clientY+"px";
+ h.style.fontSize="12px";
+ document.body.appendChild(h);
+ setTimeout(()=>h.remove(),1000);
 });
 
-/* MUSIC fallback */
-function playMusic() {
-    document.getElementById("music").play();
-}
-
-/* HEART */
-function createHeart() {
-    const heart = document.createElement("div");
-    heart.className = "heart";
-    heart.innerHTML = "❤";
-    heart.style.left = Math.random() * 100 + "vw";
-    document.body.appendChild(heart);
-    setTimeout(() => heart.remove(), 6000);
-}
-setInterval(createHeart, 300);
+/* 🌸 PETAL */
+setInterval(()=>{
+ let p=document.createElement("div");
+ p.className="petal";
+ p.innerHTML="🌸";
+ p.style.left=Math.random()*100+"vw";
+ document.body.appendChild(p);
+ setTimeout(()=>p.remove(),8000);
+},800);
 
 </script>
 
